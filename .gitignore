@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*.bak-*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local proxy data / credentials — never commit
+.workbuddy2api/
+*.jsonl
+.env
