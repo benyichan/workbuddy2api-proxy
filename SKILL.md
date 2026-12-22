@@ -11,6 +11,8 @@ workbuddy2api 提供本地 HTTP 代理（`codebuddy-proxy`），把 Anthropic/Op
 
 ## Quick Start
 
+首次使用：把本仓库克隆到 skills 目录（WorkBuddy 为 `~/.workbuddy/skills/workbuddy2api-proxy`；其他产品克隆到任意目录），然后执行 `python scripts/start_and_verify.py` 一键完成打补丁、启动与验证。
+
 服务启动命令（后台运行）：
 
 ```bash

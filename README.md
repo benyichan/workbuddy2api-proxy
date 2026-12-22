@@ -26,9 +26,36 @@
 
 ---
 
-## 快速开始
+## 安装
 
-### 1. 启动并自验证（推荐）
+本仓库有两种用法，按你的情况选一种：
+
+| 你想做什么 | 选哪种 | 怎么装 |
+|---|---|---|
+| 让 AI 助手帮你安装、启动、排障（推荐） | **作为 Agent Skill** | 把下面那句话发给 AI |
+| 只想自己跑脚本，不装 skill | **直接运行脚本** | `git clone` 后跑 `python scripts/start_and_verify.py` |
+
+### 方式一：把下面这句话发给你的 AI 助手（推荐）
+
+复制下面整段，发给 **WorkBuddy、ZCode、Claude Code、Cursor** 等能执行命令或支持 Skill 的 AI 助手，它会自行完成安装、启动与验证：
+
+```text
+请安装并启动 workbuddy2api 本地代理技能：把 https://github.com/benyichan/workbuddy2api-proxy 克隆到你的 skills 目录（WorkBuddy 为 ~/.workbuddy/skills/workbuddy2api-proxy；不支持 skills 的产品克隆到任意目录即可），阅读其中的 SKILL.md，然后运行 python scripts/start_and_verify.py 完成启动与 6 项验证；如果提示账号未关联，把 http://127.0.0.1:8787/admin 发给我；最后逐项汇报验证结果。
+```
+
+AI 实际会做四件事：① 克隆仓库到 skills 目录 → ② 阅读 `SKILL.md` → ③ 运行 `scripts/start_and_verify.py`（自动打 `tool_choice` 补丁、启动服务、执行 6 项断言验证）→ ④ 汇报结果。
+唯一需要你亲自动手的是**账号关联**：浏览器打开 `http://127.0.0.1:8787/admin` 登录你的 WorkBuddy / CodeBuddy 账号；关联后再让 AI 跑一次 `--verify-only` 即可。
+
+### 方式二：手动作为 Skill 安装
+
+```bash
+git clone https://github.com/benyichan/workbuddy2api-proxy.git ~/.workbuddy/skills/workbuddy2api-proxy
+python ~/.workbuddy/skills/workbuddy2api-proxy/scripts/start_and_verify.py
+```
+
+若产品不支持 Skill（如部分编辑器），克隆到任意目录后运行其中的 `scripts/start_and_verify.py` 即可，脚本不依赖 Skill 机制。
+
+### 方式三：直接运行脚本（不装 Skill）
 
 ```bash
 git clone https://github.com/benyichan/workbuddy2api-proxy.git
@@ -38,7 +65,7 @@ python scripts/start_and_verify.py
 
 脚本会依次：检查/应用 `tool_choice` 补丁 → 启动服务（已在运行且补丁未变时不会重启）→ 执行 6 项断言的端到端验证。退出码 `0` 表示全部通过；`1` 有检查失败；`2` 环境或启动失败。
 
-首次使用还需打开 `http://127.0.0.1:8787/admin` 关联账号。关联后重跑：
+关联账号后重跑只读验证：
 
 ```bash
 python scripts/start_and_verify.py --verify-only
@@ -46,7 +73,7 @@ python scripts/start_and_verify.py --verify-only
 
 期望输出全部 `PASS`，且 `health` 中 `authenticated: true`。
 
-### 2. 或手动启动
+### 附：纯手动启动（不用脚本）
 
 ```bash
 uv run --with workbuddy2api python -m codebuddy_proxy \
@@ -147,11 +174,13 @@ python scripts/patch_tool_choice.py --restore  # 从最新备份恢复
 
 ## 作为 Agent Skill 使用
 
-本仓库同时是符合 Agent Skills 规范的技能包。安装到本机技能目录后，AI 编程助手可在你遇到"代理起不来 / 换模型都失败 / 409 / 客户端接不上"时自动调用：
+安装方式见上方「[安装](#安装)」。装好后，当你说出以下任意一句，AI 助手会自动调用本技能：
 
-```bash
-git clone https://github.com/benyichan/workbuddy2api-proxy.git ~/.workbuddy/skills/workbuddy2api-proxy
-```
+- 启动 / 重启 workbuddy2api 代理
+- 让 ZCode / Claude Code / Cursor / Cline 用上 WorkBuddy 的模型
+- 报错"模型服务暂时异常已自动重试多次"或"该模型没有可用的候选账号"
+- 带工具的对话全部失败 / 换任何模型都不行
+- 检查账号切换后代理是否还正常
 
 `SKILL.md` 包含决策树、通用客户端接入、故障修复与脚本用法；`references/troubleshooting.md` 是错误码对照与根因参考。
 
